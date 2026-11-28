@@ -12,6 +12,7 @@ class LoginAction extends LoginPage{
            super(page,expect)
 
          }
+
          async enterusername(username){
                await this.username.scrollIntoViewIfNeeded();
                await this.username.fill(username);

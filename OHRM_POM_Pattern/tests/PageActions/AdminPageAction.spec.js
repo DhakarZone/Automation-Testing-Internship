@@ -56,7 +56,6 @@ class AdminAction extends AdminObject {
         await this.searchbutton.click();
      }
 
-
      async usercheckbox(){
       await this.usernamecheckbox.click()
      }

@@ -12,8 +12,7 @@ class BaseLibraryClass {
   }
 
 
-
-  async launchBrowser(url) {
+  async launchbrowserandgotourl(url) {
     await this.page.goto(url);
     await this.page.waitForLoadState('load');
     //await this.page.setViewportSize({ width: 1920, height: 1080 });
@@ -22,17 +21,17 @@ class BaseLibraryClass {
   }
 
 
-  async closeBrowser() {
+  async closebrowser() {
     await this.page.close();
   }
 
-  async waitForSomeSeconds(seconds) {
-    await this.page.waitForTimeout(seconds * 1000);
+  async waitforsometime(seconds) {
+    await this.page.waitForTimeout(seconds);
   }
 
   async waitformiliseconds(seconds)
  {
-    await this.page.waitForTimeout(seconds * 100)
+    await this.page.waitForTimeout(seconds)
  } 
 
   async getPage() {

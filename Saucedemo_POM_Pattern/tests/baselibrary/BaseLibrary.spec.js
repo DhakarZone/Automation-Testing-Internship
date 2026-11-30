@@ -14,9 +14,7 @@ class BaseLibraryClass {
   async launchBrowser(url) {
     await this.page.goto(url);
     await this.page.waitForLoadState('load');
-    //await this.page.setViewportSize({ width: 1920, height: 1080 });
-    await this.page.waitForTimeout(2000); // Wait for 2 seconds to ensure the page is fully loaded
-   
+    //await this.page.setViewportSize({ width: 1920, height: 1080 });   
   }
 
 

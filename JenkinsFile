@@ -1,6 +1,16 @@
 pipeline {
     agent any
 
+    // Uncomment and match your Jenkins Global Tool Configuration if Node 20+ is not on the system PATH:
+    // tools {
+    //     nodejs 'NodeJS-20'
+    // }
+
+    environment {
+        CI = 'true'
+        PLAYWRIGHT_HTML_OPEN = 'never'
+    }
+
     parameters {
         choice(
             name: 'PROJECT',
@@ -27,11 +37,20 @@ pipeline {
                         ? ['Saucedemo_POM_Pattern', 'PracticeTest_POM_Pattern', 'OHRM_POM_Pattern']
                         : [params.PROJECT]
 
+                    def installTasks = [:]
                     projects.each { project ->
-                        dir(project) {
-                            bat 'npm ci'
-                            bat "npx playwright install ${params.BROWSER}"
+                        installTasks[project] = {
+                            dir(project) {
+                                bat 'npm ci --prefer-offline --no-audit --no-fund'
+                            }
                         }
+                    }
+                    parallel installTasks
+
+                    // All three projects share Playwright 1.65.2 and use the same global browser cache,
+                    // so installing the browser once avoids repeating the check/download three times.
+                    dir(projects[0]) {
+                        bat "npx playwright install ${params.BROWSER}"
                     }
                 }
             }
@@ -44,14 +63,18 @@ pipeline {
                         ? ['Saucedemo_POM_Pattern', 'PracticeTest_POM_Pattern', 'OHRM_POM_Pattern']
                         : [params.PROJECT]
 
+                    def testTasks = [:]
                     projects.each { project ->
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            dir(project) {
-                                bat 'if not exist test-results mkdir test-results'
-                                bat "set \"PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit-results.xml\" && npx playwright test --project=${params.BROWSER} --reporter=junit,html"
+                        testTasks[project] = {
+                            catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                                dir(project) {
+                                    bat 'if not exist test-results mkdir test-results'
+                                    bat "set \"PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit-results.xml\" && npx playwright test --project=${params.BROWSER} --reporter=junit,html"
+                                }
                             }
                         }
                     }
+                    parallel testTasks
                 }
             }
         }
@@ -59,8 +82,9 @@ pipeline {
 
     post {
         always {
-            junit allowEmptyResults: true, testResults: '**/test-results/junit-results.xml'
-            archiveArtifacts artifacts: '**/playwright-report/**', allowEmptyArchive: true
+            // Scope globs to top-level project folders so Jenkins does not traverse node_modules
+            junit allowEmptyResults: true, testResults: '*/test-results/junit-results.xml'
+            archiveArtifacts artifacts: '*/playwright-report/**', allowEmptyArchive: true
         }
     }
 }

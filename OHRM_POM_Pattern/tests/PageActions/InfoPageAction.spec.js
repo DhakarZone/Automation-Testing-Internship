@@ -26,7 +26,7 @@ class InfoAction extends InfoObject{
         async employeefirstname(first){
             await this.firstname.scrollIntoViewIfNeeded()
             
-            if(this.firstname.textContent().length>0){
+            if ((await this.firstname.inputValue()).length > 0) {
                 await this.firstname.clear()
                 await this.firstname.fill(first)
             }

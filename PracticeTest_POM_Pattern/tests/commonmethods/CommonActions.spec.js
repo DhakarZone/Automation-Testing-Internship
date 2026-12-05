@@ -12,11 +12,8 @@ export class CommonActions extends BaseLibraryClass {
   }
 
   async clickOnElement(locator,nameoflocator) {
-    await this.waitForSomeSeconds(1)
     await locator.scrollIntoViewIfNeeded();
-    await this.waitForSomeSeconds(1)
     await locator.click();
-    await this.waitForSomeSeconds(1)
     console.log(`Clicked on ${nameoflocator}`);
   }
 

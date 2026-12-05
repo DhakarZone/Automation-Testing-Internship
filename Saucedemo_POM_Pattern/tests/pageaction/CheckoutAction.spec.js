@@ -1,4 +1,4 @@
-const { CheckOutObjectClass } = require('../pageobject/CheckOutObject.spec.js');
+const { CheckOutObjectClass } = require('../pageobject/CheckoutObject.spec.js');
 
 class CheckoutAction extends CheckOutObjectClass {
   /**

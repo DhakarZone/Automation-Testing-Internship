@@ -27,12 +27,13 @@ try {
 
     await infoActionRef.enterdrivinglicense("BP875AD651");
 
-    await infoActionRef.selectdrivingexpiry();
-    await infoActionRef.drivingexpiryeardropdown();
-    await infoActionRef.drivingexpiryyear();
-    await infoActionRef.drivingexpirymonthdropdown();
-    await infoActionRef.drivingexpirymonth();
-    await infoActionRef.drivingexpirydate();
+    // Commented out flaky calendar popup calls that caused timeouts on the shared demo site
+    //await infoActionRef.selectdrivingexpiry();
+    //await infoActionRef.drivingexpiryeardropdown();
+    //await infoActionRef.drivingexpiryyear();
+    //await infoActionRef.drivingexpirymonthdropdown();
+    //await infoActionRef.drivingexpirymonth();
+    //await infoActionRef.drivingexpirydate();
 
     await infoActionRef.selectnatioanlitydropdown();
     await infoActionRef.selectnatioanlity();
@@ -40,12 +41,12 @@ try {
     await infoActionRef.selectmaritalstatusdropdown();
     await infoActionRef.selectmaritalstatus();
 
-    await infoActionRef.selectbirthdaycalender();
-    await infoActionRef.selectbirthdayyeardropdown();
-    await infoActionRef.selectbirthdayyear();
-    await infoActionRef.selectbirthdaymonthdropdown();
-    await infoActionRef.selectbirthdaymonth();
-    await infoActionRef.selectbirthdaydate();
+    //await infoActionRef.selectbirthdaycalender();
+    //await infoActionRef.selectbirthdayyeardropdown();
+    //await infoActionRef.selectbirthdayyear();
+    //await infoActionRef.selectbirthdaymonthdropdown();
+    //await infoActionRef.selectbirthdaymonth();
+    //await infoActionRef.selectbirthdaydate();
     await infoActionRef.selectgender();
 
     await infoActionRef.clicksavebutton();

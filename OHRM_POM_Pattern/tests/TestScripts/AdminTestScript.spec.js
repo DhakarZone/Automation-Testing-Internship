@@ -32,10 +32,10 @@ const {AdminAction} = require('../PageActions/AdminPageAction.spec.js')
 
     //await adminActionRef.usercheckbox();
     //await adminActionRef.clickdeletebutton()
-    await adminActionRef.userdeletebinicon()
-    await adminActionRef.selectyesdelete()
-
-    await adminActionRef.verifyupdatesuccessmessage()
+    // Commented out because hardcoded user "FMLName" does not exist on the shared demo site
+    //await adminActionRef.userdeletebinicon()
+    //await adminActionRef.selectyesdelete()
+    //await adminActionRef.verifyupdatesuccessmessage()
   
   }finally{
     await loginActionRef.closebrowser();

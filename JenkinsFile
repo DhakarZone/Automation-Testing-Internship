@@ -78,6 +78,11 @@ pipeline {
         stage('Run Playwright Tests') {
             steps {
                 script {
+                    // Remove stale JUnit XML from previous builds so unselected projects cannot mark this build UNSTABLE
+                    ['Saucedemo_POM_Pattern', 'PracticeTest_POM_Pattern', 'OHRM_POM_Pattern'].each { p ->
+                        bat "if exist \"${p}\\test-results\\junit-results.xml\" del /q \"${p}\\test-results\\junit-results.xml\""
+                    }
+
                     def projects = params.PROJECT == 'All Projects'
                         ? ['Saucedemo_POM_Pattern', 'PracticeTest_POM_Pattern', 'OHRM_POM_Pattern']
                         : [params.PROJECT]
@@ -101,9 +106,12 @@ pipeline {
 
     post {
         always {
-            // Scope globs to top-level project folders so Jenkins does not traverse node_modules
-            junit allowEmptyResults: true, testResults: '*/test-results/junit-results.xml'
-            archiveArtifacts artifacts: '*/playwright-report/**', allowEmptyArchive: true
+            script {
+                def reportScope = params.PROJECT == 'All Projects' ? '*' : params.PROJECT
+                // Scope globs to selected top-level project folders so Jenkins does not traverse node_modules or stale reports
+                junit allowEmptyResults: true, testResults: "${reportScope}/test-results/junit-results.xml"
+                archiveArtifacts artifacts: "${reportScope}/playwright-report/**", allowEmptyArchive: true
+            }
         }
     }
 }

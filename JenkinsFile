@@ -27,6 +27,11 @@ pipeline {
             choices: ['chromium', 'firefox', 'webkit'],
             description: 'Select browser to run Playwright tests'
         )
+        booleanParam(
+            name: 'FORCE_INSTALL',
+            defaultValue: false,
+            description: 'Force clean npm ci and Playwright browser install even if already cached'
+        )
     }
 
     stages {
@@ -37,20 +42,34 @@ pipeline {
                         ? ['Saucedemo_POM_Pattern', 'PracticeTest_POM_Pattern', 'OHRM_POM_Pattern']
                         : [params.PROJECT]
 
-                    def installTasks = [:]
                     projects.each { project ->
-                        installTasks[project] = {
-                            dir(project) {
+                        dir(project) {
+                            def depsUpToDate = !params.FORCE_INSTALL && (bat(
+                                script: '@node -e "const fs=require(\'fs\'),c=require(\'crypto\');const h=c.createHash(\'sha256\').update(fs.readFileSync(\'package-lock.json\')).digest(\'hex\');const m=\'node_modules/.lock-sha256\';process.exit(fs.existsSync(\'node_modules/@playwright/test\')&&fs.existsSync(m)&&fs.readFileSync(m,\'utf8\').trim()===h?0:1)"',
+                                returnStatus: true
+                            ) == 0)
+
+                            if (depsUpToDate) {
+                                echo "${project}: dependencies unchanged, skipping npm ci."
+                            } else {
                                 bat 'npm ci --prefer-offline --no-audit --no-fund'
+                                bat '@node -e "const fs=require(\'fs\'),c=require(\'crypto\');fs.writeFileSync(\'node_modules/.lock-sha256\',c.createHash(\'sha256\').update(fs.readFileSync(\'package-lock.json\')).digest(\'hex\'))"'
                             }
                         }
                     }
-                    parallel installTasks
 
-                    // All three projects share Playwright 1.65.2 and use the same global browser cache,
-                    // so installing the browser once avoids repeating the check/download three times.
+                    // All three projects share Playwright 1.65.2 and use the same global browser cache.
                     dir(projects[0]) {
-                        bat "npx playwright install ${params.BROWSER}"
+                        def browserInstalled = !params.FORCE_INSTALL && (bat(
+                            script: "@node -e \"const fs=require('fs'),pw=require('playwright');process.exit(fs.existsSync(pw['${params.BROWSER}'].executablePath())?0:1)\"",
+                            returnStatus: true
+                        ) == 0)
+
+                        if (browserInstalled) {
+                            echo "Playwright ${params.BROWSER} is already installed, skipping install."
+                        } else {
+                            bat "npx playwright install ${params.BROWSER}"
+                        }
                     }
                 }
             }

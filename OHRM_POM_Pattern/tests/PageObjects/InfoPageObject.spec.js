@@ -26,7 +26,7 @@ class InfoObject extends BaseLibraryClass {
         this.licenseexpiryyear = this.page.locator("xpath=//li[text()='2023']")
         this.licenseexpirymonthdropdown = this.page.locator("xpath=//div[@class='oxd-calendar-selector-month-selected']//i")
         this.licenseexpirymonth = this.page.locator("xpath=//li[text()='September']")
-        this.licenseexpirydate = this.page.locator("xpath=//div[@class='oxd-calendar-date' and text()='3']")
+        this.licenseexpirydate = this.page.locator("xpath=//div[contains(@class,'oxd-calendar-date') and normalize-space()='3']")
         this.licenseexpiryinput = this.page.locator("xpath=//label[text()='License Expiry Date']//parent::div//following-sibling::div//input")
        
         this.nationalitydropdown = this.page.locator("xpath=//label[text()='Nationality']//parent::div//following-sibling::div//i")
@@ -40,7 +40,7 @@ class InfoObject extends BaseLibraryClass {
         this.birthdayyear = this.page.locator("xpath=//li[text()='2002']")
         this.birthdaymonthdropdown = this.page.locator("xpath=//div[@class='oxd-calendar-selector-month-selected']//i")
         this.birthdaymonth = this.page.locator("xpath=//li[text()='September']")
-        this.birthdaydate = this.page.locator("xpath=//div[@class='oxd-calendar-date' and text()='3']")
+        this.birthdaydate = this.page.locator("xpath=//div[contains(@class,'oxd-calendar-date') and normalize-space()='3']")
         this.birthdayinput = this.page.locator("xpath=//label[text()='Date of Birth']//parent::div//following-sibling::div//input")
        
         this.radiogendermale = this.page.locator("xpath=//label[text()='Male']")

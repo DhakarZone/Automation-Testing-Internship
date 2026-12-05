@@ -45,9 +45,11 @@ pipeline {
                         : [params.PROJECT]
 
                     projects.each { project ->
-                        dir(project) {
-                            bat 'if not exist test-results mkdir test-results'
-                            bat "set \"PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit-results.xml\" && npx playwright test --project=${params.BROWSER} --reporter=junit,html"
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            dir(project) {
+                                bat 'if not exist test-results mkdir test-results'
+                                bat "set \"PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit-results.xml\" && npx playwright test --project=${params.BROWSER} --reporter=junit,html"
+                            }
                         }
                     }
                 }

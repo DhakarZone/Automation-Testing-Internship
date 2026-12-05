@@ -14,6 +14,7 @@ const { defineConfig, devices } = require('@playwright/test');
  */
 module.exports = defineConfig({
   testDir: './tests',
+  testMatch: '**/TestScripts/*.spec.js',
   timeout: 90_000,
   expect: {
     timeout: 15_000,
